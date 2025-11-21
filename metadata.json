@@ -1,0 +1,5 @@
+{
+  "name": "Stealth Operative",
+  "description": "A tactical stealth game. Sneak behind guards to eliminate them (F) or throw rocks (G) to distract them. Clear the room to win.",
+  "requestFramePermissions": []
+}
