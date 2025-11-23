@@ -6,9 +6,10 @@ interface UIProps {
   gameStatus: GameStatus;
   onStart: () => void;
   onRestart: () => void;
+  hasKey?: boolean;
 }
 
-export const UI = ({ gameStatus, onStart, onRestart }: UIProps) => {
+export const UI = ({ gameStatus, onStart, onRestart, hasKey }: UIProps) => {
   if (gameStatus === GameStatus.PLAYING) {
     return (
       <>
@@ -25,14 +26,20 @@ export const UI = ({ gameStatus, onStart, onRestart }: UIProps) => {
               <div className="flex items-center gap-2"><MousePointer2 size={16} /> <span>Mouse to Look</span></div>
               <div className="flex items-center gap-2"><MoveDown size={16} /> <span>C to Toggle Crouch</span></div>
               <div className="flex items-center gap-2"><Skull size={16} /> <span>F to Kill (Close Range)</span></div>
-              <div className="flex items-center gap-2"><div className="w-4 h-4 rounded-full bg-stone-400"/> <span>G to Throw Rock</span></div>
+              <div className="flex items-center gap-2"><div className="w-4 h-4 rounded-full bg-stone-400" /> <span>G to Throw Rock</span></div>
             </div>
           </div>
           <div className="text-center text-white/50 text-xs flex flex-col items-center gap-2">
             <div>Eliminate all targets. Remain unseen.</div>
             <div className="flex items-center gap-1 text-sky-300 opacity-50">
-                <Ear size={14}/> <span>Guards can hear running footsteps</span>
+              <Ear size={14} /> <span>Guards can hear running footsteps</span>
             </div>
+            {hasKey && (
+              <div className="flex items-center gap-2 text-yellow-400 font-bold bg-yellow-900/30 px-4 py-2 rounded-full border border-yellow-500/50 animate-pulse">
+                <div className="w-3 h-3 rounded-full bg-yellow-400 shadow-[0_0_10px_rgba(250,204,21,0.5)]" />
+                <span>KEY ACQUIRED</span>
+              </div>
+            )}
           </div>
         </div>
       </>
@@ -42,20 +49,20 @@ export const UI = ({ gameStatus, onStart, onRestart }: UIProps) => {
   return (
     <div className="absolute top-0 left-0 w-full h-full flex items-center justify-center bg-black/90 backdrop-blur-sm z-50">
       <div className="bg-slate-800 border border-slate-600 p-8 rounded-xl shadow-2xl max-w-md text-center">
-        
+
         {gameStatus === GameStatus.MENU && (
           <>
             <div className="mb-6 flex justify-center">
-               <div className="bg-sky-900 p-4 rounded-full">
-                 <Crosshair size={48} className="text-sky-400" />
-               </div>
+              <div className="bg-sky-900 p-4 rounded-full">
+                <Crosshair size={48} className="text-sky-400" />
+              </div>
             </div>
             <h1 className="text-4xl font-bold text-white mb-2">INFILTRATOR 3D</h1>
             <p className="text-slate-400 mb-8">
-              First Person Stealth. <br/>
+              First Person Stealth. <br />
               Silence is your ally. Noise is your enemy.
             </p>
-            <button 
+            <button
               onClick={onStart}
               className="bg-sky-600 hover:bg-sky-500 text-white font-bold py-3 px-8 rounded transition-all hover:scale-105"
             >
@@ -66,16 +73,16 @@ export const UI = ({ gameStatus, onStart, onRestart }: UIProps) => {
 
         {gameStatus === GameStatus.GAME_OVER && (
           <>
-             <div className="mb-6 flex justify-center">
-               <div className="bg-red-900 p-4 rounded-full">
-                 <Eye size={48} className="text-red-500" />
-               </div>
+            <div className="mb-6 flex justify-center">
+              <div className="bg-red-900 p-4 rounded-full">
+                <Eye size={48} className="text-red-500" />
+              </div>
             </div>
             <h1 className="text-4xl font-bold text-red-500 mb-2">MIA</h1>
             <p className="text-slate-300 mb-8">
               Target compromised. Extraction failed.
             </p>
-            <button 
+            <button
               onClick={onRestart}
               className="bg-slate-600 hover:bg-slate-500 text-white font-bold py-3 px-8 rounded transition-all hover:scale-105"
             >
@@ -86,16 +93,16 @@ export const UI = ({ gameStatus, onStart, onRestart }: UIProps) => {
 
         {gameStatus === GameStatus.VICTORY && (
           <>
-             <div className="mb-6 flex justify-center">
-               <div className="bg-green-900 p-4 rounded-full">
-                 <Skull size={48} className="text-green-400" />
-               </div>
+            <div className="mb-6 flex justify-center">
+              <div className="bg-green-900 p-4 rounded-full">
+                <Skull size={48} className="text-green-400" />
+              </div>
             </div>
             <h1 className="text-4xl font-bold text-green-500 mb-2">CLEAN SWEEP</h1>
             <p className="text-slate-300 mb-8">
               All targets neutralized. No alarms triggered.
             </p>
-            <button 
+            <button
               onClick={onRestart}
               className="bg-sky-600 hover:bg-sky-500 text-white font-bold py-3 px-8 rounded transition-all hover:scale-105"
             >

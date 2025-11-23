@@ -22,7 +22,7 @@ export const Guard: React.FC<GuardProps> = ({ data }: GuardProps) => {
   const isDead = state === 'DEAD';
   const isInvestigating = state === 'INVESTIGATE';
   const dieSound = useRef<ActionSound>(null);
-  
+
 
   const currentFov = isInvestigating ? CONSTANTS.GUARD_FOV_NARROW : CONSTANTS.GUARD_FOV;
 
@@ -41,9 +41,9 @@ export const Guard: React.FC<GuardProps> = ({ data }: GuardProps) => {
   const animations = useMemo(() => {
     const idleClip = idleFbx.animations[0].clone();
     const walkingClip = walkingFbx.animations[0].clone();
-    const runningClip = runningFbx.animations[0].clone(); 
+    const runningClip = runningFbx.animations[0].clone();
     const dyingClip = dyingFbx.animations[0].clone();
-    
+
     idleClip.name = 'Idle';
     walkingClip.name = 'Walking';
     runningClip.name = 'Running';
@@ -56,7 +56,7 @@ export const Guard: React.FC<GuardProps> = ({ data }: GuardProps) => {
   const modelRef = useRef<THREE.Group>(null);
   const groupRef = useRef<THREE.Group>(null); // To track actual position
   const prevPos = useRef(new THREE.Vector3(position[0], position[1], position[2]));
-  
+
   // We use a ref for speed smoothing so it doesn't jitter
   const currentSpeedRef = useRef(0);
 
@@ -82,17 +82,17 @@ export const Guard: React.FC<GuardProps> = ({ data }: GuardProps) => {
   // 6. Handle Death Animation Trigger
   useEffect(() => {
     if (isDead && actions['Dying']) {
-        // Stop others
-        actions['Idle']?.fadeOut(0.5);
-        actions['Walking']?.fadeOut(0.5);
-        actions['Running']?.fadeOut(0.5);
+      // Stop others
+      actions['Idle']?.fadeOut(0.5);
+      actions['Walking']?.fadeOut(0.5);
+      actions['Running']?.fadeOut(0.5);
 
-        // Play Dying once
-        const die = actions['Dying'];
-        die.reset().setLoop(THREE.LoopOnce, 1).clampWhenFinished = true;
-        die.play();
+      // Play Dying once
+      const die = actions['Dying'];
+      die.reset().setLoop(THREE.LoopOnce, 1).clampWhenFinished = true;
+      die.play();
 
-        dieSound.current?.trigger();
+      dieSound.current?.play();
     }
   }, [isDead, actions]);
 
@@ -110,7 +110,7 @@ export const Guard: React.FC<GuardProps> = ({ data }: GuardProps) => {
     // We compare current world position to the position in the previous frame
     const currentPos = groupRef.current.position;
     const dist = currentPos.distanceTo(prevPos.current);
-    
+
     // Instant speed (distance / time)
     // Guard against division by zero or huge deltas
     const instantSpeed = delta > 0 ? dist / delta : 0;
@@ -129,20 +129,20 @@ export const Guard: React.FC<GuardProps> = ({ data }: GuardProps) => {
     let runWeight = 0;
 
     if (speed < 0.1) {
-        // Stopped
-        idleWeight = 1;
-        walkWeight = 0;
-        runWeight = 0;
+      // Stopped
+      idleWeight = 1;
+      walkWeight = 0;
+      runWeight = 0;
     } else {
-        // Moving
-        idleWeight = 0;
+      // Moving
+      idleWeight = 0;
 
-        // Calculate blend between Walk and Run
-        // 0.0 = Full Walk, 1.0 = Full Run
-        const blendFactor = MathUtils.clamp((speed - MAX_WALK_SPEED) / (MAX_RUN_SPEED - MAX_WALK_SPEED), 0, 1);
-        
-        walkWeight = 1 - blendFactor;
-        runWeight = blendFactor;
+      // Calculate blend between Walk and Run
+      // 0.0 = Full Walk, 1.0 = Full Run
+      const blendFactor = MathUtils.clamp((speed - MAX_WALK_SPEED) / (MAX_RUN_SPEED - MAX_WALK_SPEED), 0, 1);
+
+      walkWeight = 1 - blendFactor;
+      runWeight = blendFactor;
     }
 
     // C. Apply Weights
@@ -153,14 +153,14 @@ export const Guard: React.FC<GuardProps> = ({ data }: GuardProps) => {
     // D. Phase Matching (Syncing Feet)
     // If we are blending between Walk and Run, sync the Run cycle to the Walk cycle
     if (walkWeight > 0 && runWeight > 0) {
-        const walkDuration = walk.getClip().duration;
-        const runDuration = run.getClip().duration;
+      const walkDuration = walk.getClip().duration;
+      const runDuration = run.getClip().duration;
 
-        // Get percentage of walk cycle complete (0.0 to 1.0)
-        const ratio = (walk.time % walkDuration) / walkDuration;
+      // Get percentage of walk cycle complete (0.0 to 1.0)
+      const ratio = (walk.time % walkDuration) / walkDuration;
 
-        // Force run time to match that percentage
-        run.time = ratio * runDuration;
+      // Force run time to match that percentage
+      run.time = ratio * runDuration;
     }
   });
 
@@ -168,10 +168,10 @@ export const Guard: React.FC<GuardProps> = ({ data }: GuardProps) => {
   let lightColor = "#facc15";
   if (isInvestigating) lightColor = "#fbbf24";
   if (detection > 0) {
-     const base = new THREE.Color(lightColor);
-     const red = new THREE.Color("#ef4444");
-     base.lerp(red, detection);
-     lightColor = "#" + base.getHexString();
+    const base = new THREE.Color(lightColor);
+    const red = new THREE.Color("#ef4444");
+    base.lerp(red, detection);
+    lightColor = "#" + base.getHexString();
   }
 
   const pickSound = () => {
@@ -187,10 +187,10 @@ export const Guard: React.FC<GuardProps> = ({ data }: GuardProps) => {
     <group ref={groupRef} position={position} rotation={[0, rotation, 0]}>
       {/* Body */}
       <group>
-        <primitive 
-            ref={modelRef}
-            object={scene} 
-            scale={0.01} 
+        <primitive
+          ref={modelRef}
+          object={scene}
+          scale={0.01}
         />
         <ActionSound name={pickSound()} ref={dieSound} />
       </group>
@@ -198,24 +198,24 @@ export const Guard: React.FC<GuardProps> = ({ data }: GuardProps) => {
       {/* Vision Cone */}
       {!isDead && (
         <group position={[0, 1.6, 0]}>
-          <SpotLight 
-            position={[0, 0, 0.2]} 
+          <SpotLight
+            position={[0, 0, 0.2]}
             target-position={[0, 0, 5]}
-            angle={currentFov / 2} 
-            penumbra={0.2} 
-            distance={CONSTANTS.GUARD_VIEW_DIST} 
-            color={lightColor} 
+            angle={currentFov / 2}
+            penumbra={0.2}
+            distance={CONSTANTS.GUARD_VIEW_DIST}
+            color={lightColor}
             intensity={2}
             castShadow
             opacity={0.5}
           />
           <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, CONSTANTS.GUARD_VIEW_DIST / 2]}>
-            <cylinderGeometry args={[0.1, CONSTANTS.GUARD_VIEW_DIST * Math.tan(currentFov/2), CONSTANTS.GUARD_VIEW_DIST, 32, 1, true]} />
-            <meshBasicMaterial 
-              color={lightColor} 
-              transparent 
-              opacity={0.1 + (detection * 0.2)} 
-              side={THREE.DoubleSide} 
+            <cylinderGeometry args={[0.1, CONSTANTS.GUARD_VIEW_DIST * Math.tan(currentFov / 2), CONSTANTS.GUARD_VIEW_DIST, 32, 1, true]} />
+            <meshBasicMaterial
+              color={lightColor}
+              transparent
+              opacity={0.1 + (detection * 0.2)}
+              side={THREE.DoubleSide}
               depthWrite={false}
               blending={THREE.AdditiveBlending}
             />
@@ -226,16 +226,16 @@ export const Guard: React.FC<GuardProps> = ({ data }: GuardProps) => {
       {/* Status Indicators */}
       {!isDead && (
         <group position={[0, 2.8, 0]}>
-          <group rotation={[0, -rotation, 0]}> 
-             {(isInvestigating || detection > 0) && (
-                <mesh scale={[0.5 + detection, 0.5 + detection, 0.5]}> 
-                  <sphereGeometry args={[0.25, 16, 16]} />
-                  <meshBasicMaterial color={detection > 0.5 ? "#ef4444" : "#fbbf24"} />
-                </mesh>
-             )}
-             {isInvestigating && detection === 0 && (
-                <Text position={[0, 0.8, 0]} fontSize={1} color="#fbbf24">?</Text>
-             )}
+          <group rotation={[0, -rotation, 0]}>
+            {(isInvestigating || detection > 0) && (
+              <mesh scale={[0.5 + detection, 0.5 + detection, 0.5]}>
+                <sphereGeometry args={[0.25, 16, 16]} />
+                <meshBasicMaterial color={detection > 0.5 ? "#ef4444" : "#fbbf24"} />
+              </mesh>
+            )}
+            {isInvestigating && detection === 0 && (
+              <Text position={[0, 0.8, 0]} fontSize={1} color="#fbbf24">?</Text>
+            )}
           </group>
         </group>
       )}

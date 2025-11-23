@@ -17,6 +17,7 @@ export interface GuardData {
   waitTimer: number; // Time to wait at a waypoint
   investigationTarget?: THREE.Vector3;
   detection: number; // 0 to 1. 1 = Caught.
+  path?: THREE.Vector3[];
 }
 
 export interface RockData {
@@ -31,6 +32,17 @@ export interface RockData {
 export interface Obstacle {
   position: THREE.Vector3;
   size: THREE.Vector3;
+}
+
+export interface KeyData {
+  position: THREE.Vector3;
+  collected: boolean;
+}
+
+export interface DoorData {
+  position: THREE.Vector3;
+  size: THREE.Vector3;
+  isOpen: boolean;
 }
 
 export const CONSTANTS = {
